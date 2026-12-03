@@ -391,7 +391,9 @@ no_user / private / rate_limited, which hid the real cause (Last.fm outage, a re
 (8 s limit), and failures carry `why` ("lastfm error 8", "lastfm http 503", "lastfm timeout", "lastfm unreachable"):
 sent to the browser only if it matches `SAFE_WHY`, shown as "Couldn't reach Last.fm (error 8)", and logged on the server
 (Vercel → Logs). `bad_key` has its own message. Quick check without the app: open `/api/lastfm?user=NAME` on the site.
-This session can't reach Last.fm (proxy), so the cause of his live failure was not reproduced. Tests: `tests/unit/lastfm-server.test.ts`.
+This session can't reach Last.fm (proxy blocks it, also for the web-fetch agent), so the cause was not reproduced. His live answer was
+`lastfm error 33` (not a code I could verify; the lookup of last.fm/api/errors failed), so `detail` (Last.fm's own sentence, cleaned,
+<=120 chars) now rides along in the JSON, the card and the server log. Tests: `tests/unit/lastfm-server.test.ts`.
 
 **Quizzes from the shared screen (2026-10-15, his report: a Python session got a quiz on yesterday's philosophy deck):**
 screen tracking used OCR only to match slides, so off-document work was ignored. Now `capture()` in `lib/docs/screen.ts`

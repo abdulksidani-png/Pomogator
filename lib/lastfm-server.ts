@@ -26,14 +26,17 @@ export async function lastfmNowPlaying(user: string) {
       if (attempt === 0) { await pause(400); continue; }
       break;
     }
-    const body = (await r.json().catch(() => null)) as { error?: unknown } | null;
+    const body = (await r.json().catch(() => null)) as { error?: unknown; message?: unknown } | null;
     if (r.ok && !body?.error) return { ok: true as const, playback: toLastfmPlayback(body) };
     const n = Number(body?.error);
     why = body?.error ? `lastfm error ${n}` : `lastfm http ${r.status}`;
     // Not JSON at all, or a server error: Last.fm itself is having a moment.
     const transient = body?.error ? TRANSIENT.has(n) : r.status >= 500 || !body;
     if (transient && attempt === 0) { await pause(400); continue; }
-    return { ok: false as const, ...lastfmError(body?.error), why };
+    // Last.fm's own sentence for the error (public wording, like "Invalid API key"), cleaned up, so a code that isn't
+    // in the usual list can still be read.
+    const detail = typeof body?.message === 'string' ? body.message.replace(/[^\w .,'()\-:;!?/]/g, '').trim().slice(0, 120) : '';
+    return { ok: false as const, ...lastfmError(body?.error), why, ...(detail ? { detail } : {}) };
   }
   return { ok: false as const, code: 'upstream_error', status: 502, why };
 }

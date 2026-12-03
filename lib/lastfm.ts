@@ -45,7 +45,7 @@ export async function refreshLastfm(user: string) {
   if (!user) return;
   try {
     const r = await fetch(`/api/lastfm?user=${encodeURIComponent(user)}`);
-    const j = (await r.json().catch(() => null)) as { playback?: Playback | null; code?: string; why?: string } | null;
+    const j = (await r.json().catch(() => null)) as { playback?: Playback | null; code?: string; why?: string; detail?: string } | null;
     if (useLastfm.getState().user !== user) return; // changed while asking
     if (r.ok) {
       const polled = j?.playback ? { ...j.playback, at: Date.now() } : null;
@@ -58,7 +58,7 @@ export async function refreshLastfm(user: string) {
     }
     const msg = MESSAGES[j?.code ?? '']?.(user);
     // No JSON at all means this site's own server gave up (for example it ran out of time).
-    const why = j ? j.why?.replace(/^lastfm /, '') : `site ${r.status}`;
+    const why = j ? [j.why?.replace(/^lastfm /, ''), j.detail].filter(Boolean).join(': ') : `site ${r.status}`;
     useLastfm.setState({ checked: true, error: msg ?? `Couldn't reach Last.fm${why ? ` (${why})` : ''}. Trying again shortly.`, ...(j?.code === 'no_user' || j?.code === 'private' ? { playback: null, idle: false } : {}) });
   } catch { /* offline: keep the last state */ }
 }
