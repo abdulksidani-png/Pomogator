@@ -385,6 +385,14 @@ question). Quiz options are shuffled by `cleanQuiz`, so tests must not assume th
 **Midnight flake:** tests that fake the clock and study across midnight fail when run around 23:45–00:00 (a session
 counts for the day it started); the loop test starts at noon and the first sync test starts 30 min earlier in that window.
 
+**Last.fm "Couldn't reach Last.fm" (2026-12-03, his report):** the card shows that text for any `/api/lastfm` failure that isn't
+no_user / private / rate_limited, which hid the real cause (Last.fm outage, a rejected key, an HTML error page). Now
+`lastfmNowPlaying` asks once more after 400 ms on a 5xx, non-JSON reply, errors 8/11/16 or a timeout/network error
+(8 s limit), and failures carry `why` ("lastfm error 8", "lastfm http 503", "lastfm timeout", "lastfm unreachable"):
+sent to the browser only if it matches `SAFE_WHY`, shown as "Couldn't reach Last.fm (error 8)", and logged on the server
+(Vercel → Logs). `bad_key` has its own message. Quick check without the app: open `/api/lastfm?user=NAME` on the site.
+This session can't reach Last.fm (proxy), so the cause of his live failure was not reproduced. Tests: `tests/unit/lastfm-server.test.ts`.
+
 **Quizzes from the shared screen (2026-10-15, his report: a Python session got a quiz on yesterday's philosophy deck):**
 screen tracking used OCR only to match slides, so off-document work was ignored. Now `capture()` in `lib/docs/screen.ts`
 puts every read frame's text on the live session (`addScreenText` → `session.screen`, ≤24k chars, dropped from history like

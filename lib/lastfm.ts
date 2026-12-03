@@ -35,6 +35,7 @@ const MESSAGES: Record<string, (u: string) => string> = {
   no_user: (u) => `Last.fm has no user called "${u}". Check the spelling in Settings → Music.`,
   private: () => 'That Last.fm profile hides what it plays. On last.fm, open Settings → Privacy and turn off "Hide recent listening".',
   rate_limited: () => 'Last.fm is busy. Trying again shortly.',
+  bad_key: () => 'Last.fm turned down this site\'s key. The site owner needs to check LASTFM_API_KEY in Vercel.',
 };
 
 /** Ask what `user` is playing. Keeps the last answer when offline or Last.fm is busy. */
@@ -44,7 +45,7 @@ export async function refreshLastfm(user: string) {
   if (!user) return;
   try {
     const r = await fetch(`/api/lastfm?user=${encodeURIComponent(user)}`);
-    const j = (await r.json().catch(() => null)) as { playback?: Playback | null; code?: string } | null;
+    const j = (await r.json().catch(() => null)) as { playback?: Playback | null; code?: string; why?: string } | null;
     if (useLastfm.getState().user !== user) return; // changed while asking
     if (r.ok) {
       const polled = j?.playback ? { ...j.playback, at: Date.now() } : null;
@@ -56,6 +57,8 @@ export async function refreshLastfm(user: string) {
       return;
     }
     const msg = MESSAGES[j?.code ?? '']?.(user);
-    useLastfm.setState({ checked: true, error: msg ?? 'Couldn\'t reach Last.fm. Trying again shortly.', ...(j?.code === 'no_user' || j?.code === 'private' ? { playback: null, idle: false } : {}) });
+    // No JSON at all means this site's own server gave up (for example it ran out of time).
+    const why = j ? j.why?.replace(/^lastfm /, '') : `site ${r.status}`;
+    useLastfm.setState({ checked: true, error: msg ?? `Couldn't reach Last.fm${why ? ` (${why})` : ''}. Trying again shortly.`, ...(j?.code === 'no_user' || j?.code === 'private' ? { playback: null, idle: false } : {}) });
   } catch { /* offline: keep the last state */ }
 }
