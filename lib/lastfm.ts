@@ -35,6 +35,7 @@ const MESSAGES: Record<string, (u: string) => string> = {
   no_user: (u) => `Last.fm has no user called "${u}". Check the spelling in Settings → Music.`,
   private: () => 'That Last.fm profile hides what it plays. On last.fm, open Settings → Privacy and turn off "Hide recent listening".',
   rate_limited: () => 'Last.fm is busy. Trying again shortly.',
+  pro_required: () => 'Last.fm now asks the site owner to have a Last.fm Pro subscription before songs can be shown here. It is not something you did.',
   bad_key: () => 'Last.fm turned down this site\'s key. The site owner needs to check LASTFM_API_KEY in Vercel.',
 };
 

@@ -395,6 +395,14 @@ This session can't reach Last.fm (proxy blocks it, also for the web-fetch agent)
 `lastfm error 33` (not a code I could verify; the lookup of last.fm/api/errors failed), so `detail` (Last.fm's own sentence, cleaned,
 <=120 chars) now rides along in the JSON, the card and the server log. Tests: `tests/unit/lastfm-server.test.ts`.
 
+**Last.fm error 33 = "Pro Required" (2026-12-03):** Last.fm now answers `user.getrecenttracks` with error 33 ("The owner of this API
+key must have an active Pro subscription to call this method"), so the music card is dead until the key's owner (him) has Last.fm
+Pro or the site stops using that method. `lastfmError(33)` → `pro_required` with its own plain message; polling backs off to 60 s
+while failing. Options given to him: pay for Pro (the existing key then works for everyone), or build another source (the in-site
+YouTube/Spotify player proposed earlier; ListenBrainz public API needs no key but every user must set it up and Spotify import
+there is slow; the old free `ws.audioscrobbler.com/1.0/user/NAME/recenttracks.rss` could not be checked from this session and may
+be gone). Waiting on his choice.
+
 **Quizzes from the shared screen (2026-10-15, his report: a Python session got a quiz on yesterday's philosophy deck):**
 screen tracking used OCR only to match slides, so off-document work was ignored. Now `capture()` in `lib/docs/screen.ts`
 puts every read frame's text on the live session (`addScreenText` → `session.screen`, ≤24k chars, dropped from history like

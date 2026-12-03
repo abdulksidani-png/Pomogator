@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   try {
     const r = await lastfmNowPlaying(user);
     if (r.ok) return json({ playback: r.playback }, 200, 3);
-    if (r.code === 'upstream_error' || r.code === 'bad_key') console.error('Last.fm lookup failed:', r.code, r.why, 'detail' in r ? r.detail : '');
+    if (r.code === 'upstream_error' || r.code === 'bad_key' || r.code === 'pro_required') console.error('Last.fm lookup failed:', r.code, r.why, 'detail' in r ? r.detail : '');
     return json({ code: r.code, ...(SAFE_WHY.test(r.why ?? '') ? { why: r.why } : {}), ...('detail' in r && r.detail ? { detail: r.detail } : {}) }, r.status, r.status === 404 ? 60 : 0);
   } catch (e) {
     console.error('Last.fm lookup threw:', e);

@@ -32,6 +32,7 @@ describe('Last.fm now playing', () => {
     expect(lastfmError(17)).toEqual({ code: 'private', status: 403 });
     expect(lastfmError(29).code).toBe('rate_limited');
     expect(lastfmError(10).code).toBe('bad_key');
+    expect(lastfmError(33).code).toBe('pro_required');
     expect(lastfmError(undefined).code).toBe('upstream_error');
   });
 });

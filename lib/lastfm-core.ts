@@ -88,5 +88,6 @@ export function lastfmError(code: unknown): { code: string; status: number } {
   if (n === 17) return { code: 'private', status: 403 };
   if (n === 29) return { code: 'rate_limited', status: 429 };
   if (n === 10 || n === 26) return { code: 'bad_key', status: 502 };
+  if (n === 33) return { code: 'pro_required', status: 502 }; // Last.fm: the key's owner needs an active Last.fm Pro subscription
   return { code: 'upstream_error', status: 502 };
 }

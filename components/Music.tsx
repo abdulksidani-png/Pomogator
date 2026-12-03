@@ -31,7 +31,7 @@ export function MusicCard() {
   useEffect(() => {
     if (!on || !user || !show) return;
     const check = () => { if (document.visibilityState === 'visible') void refreshLastfm(user); };
-    const id = setInterval(check, active ? 4_000 : 15_000);
+    const id = setInterval(check, active ? 4_000 : error ? 60_000 : 15_000); // a failing Last.fm isn't asked again every few seconds
     document.addEventListener('visibilitychange', check);
     window.addEventListener('focus', check);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', check); window.removeEventListener('focus', check); };
