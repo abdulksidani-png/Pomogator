@@ -38,7 +38,7 @@ describe('Last.fm lookups', () => {
     const busy = vi.fn().mockImplementation(() => reply({ error: 11, message: 'Service offline' }, 200));
     expect(await run(busy)).toMatchObject({ ok: false, code: 'upstream_error', why: 'lastfm error 11', detail: 'Service offline' });
     const odd = vi.fn().mockImplementation(() => reply({ error: 33, message: '<b>Odd</b> one: see https://x.y/?a=1&b=2' }, 403));
-    expect(await run(odd)).toMatchObject({ ok: false, code: 'upstream_error', why: 'lastfm error 33', detail: 'bOdd/b one: see https://x.y/?a1b2' });
+    expect(await run(odd)).toMatchObject({ ok: false, code: 'pro_required', why: 'lastfm error 33', detail: 'bOdd/b one: see https://x.y/?a1b2' });
     expect(odd).toHaveBeenCalledTimes(1);
     const gone = vi.fn().mockRejectedValue(new TypeError('fetch failed'));
     expect(await run(gone)).toMatchObject({ ok: false, code: 'upstream_error', why: 'lastfm unreachable' });
